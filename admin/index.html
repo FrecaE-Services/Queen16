@@ -53,6 +53,15 @@ input[type=checkbox]{width:auto;accent-color:var(--gold);transform:scale(1.15);m
 .modal .box{background:var(--card);max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:12px;padding:16px;width:94%}
 .sticky-actions{position:sticky;bottom:-16px;background:var(--card);padding:12px 0 4px;display:flex;gap:8px;border-top:1px solid var(--line);margin-top:14px}
 .login{max-width:400px;margin:60px auto;padding:0 16px}
+.maint{max-width:440px;margin:36px auto 24px;padding:0 16px}
+.maint-card{margin-top:18px;padding:22px 18px 18px;text-align:center}
+.maint-ok{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.45);color:var(--ok)}
+.maint h1{font-size:2rem;margin-bottom:12px}
+.maint p{color:var(--text);font-size:.92rem;line-height:1.55;margin:0 0 10px;text-align:left}
+.maint-pay{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;margin:16px 0;text-align:left}
+.maint-num{font-family:"Cormorant Garamond",serif;font-size:1.7rem;color:var(--gold2);letter-spacing:.04em;margin:2px 0}
+.maint-wa{width:100%;background:#1faa59;color:#fff;text-align:center}
+@media(max-width:420px){.maint{margin-top:24px}.maint h1{font-size:1.75rem}.maint-num{font-size:1.5rem}}
 .err{color:#ff8d8d;font-size:.82rem;margin-top:8px;min-height:1em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--soft);border:1px solid var(--gold);padding:10px 16px;border-radius:999px;font-size:.82rem;opacity:0;transition:.25s;z-index:99;pointer-events:none}.toast.show{opacity:1}
 table{width:100%;border-collapse:collapse;font-size:.8rem}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}

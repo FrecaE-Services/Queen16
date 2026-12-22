@@ -1,4 +1,6 @@
 /* Queen16 Beauty Empire admin */
+/* Set this to false in one line once the monthly admin maintenance plan is renewed. */
+const ADMIN_MAINTENANCE_DUE = true;
 (function () {
   const S = window.Q16, C = window.Q16_CONFIG, esc = S.esc, $ = (id) => document.getElementById(id), app = $("app");
   let tab = "orders", products = [], cats = [], subList = [], orders = [], settings = {}, oFilter = "all", pSearch = "", estOnly = false;
@@ -16,6 +18,12 @@
     if (C.ADMIN_EMAIL && s.user && s.user.email && s.user.email.toLowerCase() !== C.ADMIN_EMAIL.toLowerCase()) {
       await S.signOut();
       return loginView("This account is not the store admin.");
+    }
+    /* Valid login is confirmed first. While maintenance is due, skip loading and rendering the editing dashboard. */
+    if (ADMIN_MAINTENANCE_DUE) {
+      maintenanceView();
+      watchAuth();
+      return;
     }
     await loadAll();
     render();
@@ -43,10 +51,33 @@
       catch (err) { $("lerr").textContent = err.message === "Invalid login credentials" ? "Wrong email or password." : err.message; $("lb").disabled = false; }
     };
   }
+  function maintenanceView() {
+    const wa = "https://wa.me/256726978988?text=Hello%2C%20I%20would%20like%20to%20renew%20the%20QUEEN16%20admin%20maintenance%20plan";
+    app.innerHTML = '<div class="maint">' +
+      '<div class="brand" style="font-size:2rem;text-align:center">Queen 16<small>Admin</small></div>' +
+      '<div class="card maint-card">' +
+      '<div class="maint-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
+      '<h1>Login Successful</h1>' +
+      '<p>Thank you for signing in. The monthly maintenance fee of <b>UGX 20,000/month</b> is currently due in order to continue using the admin editing system.</p>' +
+      '<p>The public storefront remains live, so customers can still browse and place orders as usual. Once the plan is renewed, full editing access is restored right away.</p>' +
+      '<div class="maint-pay">' +
+      '<div class="muted" style="text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Renewal details</div>' +
+      '<div><b>Mobile Money</b></div>' +
+      '<div class="maint-num">0758991506</div>' +
+      '<div>Fredrick Mugambe</div>' +
+      '</div>' +
+      '<a class="btn maint-wa" href="' + wa + '" target="_blank" rel="noopener">Contact on WhatsApp</a>' +
+      '<button class="btn sec" style="width:100%;margin-top:10px" id="maintOut" type="button">Sign Out</button>' +
+      '</div>' +
+      '<p class="muted" style="text-align:center;margin-top:10px"><a href="../">← Back to the shop</a></p></div>';
+    $("maintOut").onclick = async () => { await S.signOut(); loginView(); };
+  }
   async function loadAll() {
+    if (ADMIN_MAINTENANCE_DUE) return;
     [products, cats, subList, settings, orders] = await Promise.all([S.products(true), S.categories(true), S.subs(true), S.settings(), S.orders()]);
   }
   function shell(inner) {
+    if (ADMIN_MAINTENANCE_DUE) return maintenanceView();
     const t = (k, l) => '<button class="tab' + (tab === k ? " on" : "") + '" data-tab="' + k + '">' + l + "</button>";
     app.innerHTML = '<header><div class="wrap"><div class="brand">Queen 16<small>Admin' + "" + "</small></div>" +
       '<div><a class="btn sec sm" href="../" target="_blank" rel="noopener">View shop</a> <button class="btn sec sm" id="logout">Log out</button></div></div></header>' +
@@ -54,7 +85,10 @@
     app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
     $("logout").onclick = async () => { await S.signOut(); loginView(); };
   }
-  function render() { ({ orders: vOrders, products: vProducts, categories: vCats, customers: vCustomers, settings: vSettings })[tab](); }
+  function render() {
+    if (ADMIN_MAINTENANCE_DUE) return maintenanceView();
+    ({ orders: vOrders, products: vProducts, categories: vCats, customers: vCustomers, settings: vSettings })[tab]();
+  }
 
   function vOrders() {
     const paidSt = ["paid", "delivered"];
